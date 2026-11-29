@@ -19,9 +19,24 @@ type CredentialArm string
 // field carries; they are declared from inspect.go's CredentialType constants
 // so the two vocabularies cannot drift apart.
 const (
-	ArmSourceAccount        CredentialArm = CredentialTypeSourceAccount
-	ArmAddress              CredentialArm = CredentialTypeAddress
-	ArmAddressV2            CredentialArm = CredentialTypeAddressV2
+	// ArmSourceAccount represents the source account credentials arm.
+	// Preimage variant: none (the transaction envelope covers it, CAP-46-11).
+	// Address is in signed bytes: n/a.
+	ArmSourceAccount CredentialArm = CredentialTypeSourceAccount
+
+	// ArmAddress represents the legacy V1 address credentials arm.
+	// Preimage variant: ENVELOPE_TYPE_SOROBAN_AUTHORIZATION (9, CAP-46-11).
+	// Address is in signed bytes: no.
+	ArmAddress CredentialArm = CredentialTypeAddress
+
+	// ArmAddressV2 represents the V2 address credentials arm.
+	// Preimage variant: ENVELOPE_TYPE_SOROBAN_AUTHORIZATION_WITH_ADDRESS (10, CAP-71-01).
+	// Address is in signed bytes: yes.
+	ArmAddressV2 CredentialArm = CredentialTypeAddressV2
+
+	// ArmAddressWithDelegates represents the delegated signer address credentials arm.
+	// Preimage variant: ENVELOPE_TYPE_SOROBAN_AUTHORIZATION_WITH_ADDRESS (10, CAP-71-01), bound to the top-level address.
+	// Address is in signed bytes: yes.
 	ArmAddressWithDelegates CredentialArm = CredentialTypeAddressWithDelegates
 )
 
