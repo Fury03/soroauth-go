@@ -241,8 +241,6 @@ components:
           example: ok
         version:
           type: string
-          description: |
-            The service build version stamped at build time (`dev` when none was).
           example: v0.1.0
           description: The library's release tag (soroauth.Version).
         commit:
