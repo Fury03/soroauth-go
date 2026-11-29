@@ -114,16 +114,11 @@ type FindingSeverity string
 
 // HealthStatus defines model for HealthStatus.
 type HealthStatus struct {
-	// Commit The VCS revision the running binary was built from, from the build
-	// information the Go toolchain records, or `unknown`.
+	// Commit The git commit hash this binary was built from.
 	Commit string `json:"commit"`
+	Status string `json:"status"`
 
-	// LibraryVersion The soroauth module version linked into the running binary, from the
-	// build information the Go toolchain records, or `unknown`.
-	LibraryVersion string `json:"library_version"`
-	Status         string `json:"status"`
-
-	// Version The service build version stamped at build time (`dev` when none was).
+	// Version The library's release tag (soroauth.Version).
 	Version string `json:"version"`
 }
 

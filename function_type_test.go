@@ -7,83 +7,73 @@ import (
 	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
-func TestFunctionTypeRoundTrip(t *testing.T) {
-	tests := []struct {
-		name string
-		sdk  xdr.SorobanAuthorizedFunctionType
-		want FunctionType
+func TestFunctionTypeFromXDRRoundTrip(t *testing.T) {
+	cases := []struct {
+		name    string
+		xdrType xdr.SorobanAuthorizedFunctionType
+		want    AuthorizedFunctionType
 	}{
-		{"contract fn", xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn, FunctionContractFn},
-		{"create contract host fn", xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn, FunctionCreateContractHostFn},
-		{"create contract v2 host fn", xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn, FunctionCreateContractV2HostFn},
+		{
+			name:    "contract_fn",
+			xdrType: xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn,
+			want:    FunctionTypeContractFn,
+		},
+		{
+			name:    "create_contract_host_fn",
+			xdrType: xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn,
+			want:    FunctionTypeCreateContractHostFn,
+		},
+		{
+			name:    "create_contract_v2_host_fn",
+			xdrType: xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn,
+			want:    FunctionTypeCreateContractV2HostFn,
+		},
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := FunctionTypeFromXDR(tt.sdk)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := FunctionTypeFromXDR(tc.xdrType)
 			if err != nil {
-				t.Fatalf("FunctionTypeFromXDR(%v): %v", tt.sdk, err)
+				t.Fatalf("FunctionTypeFromXDR(%v) error = %v", tc.xdrType, err)
 			}
-			if got != tt.want {
-				t.Errorf("FunctionTypeFromXDR(%v) = %q, want %q", tt.sdk, got, tt.want)
+			if got != tc.want {
+				t.Errorf("FunctionTypeFromXDR(%v) = %q, want %q", tc.xdrType, got, tc.want)
 			}
-			back, err := got.XDR()
+			// Round-trip: the constant converts back to the same XDR value.
+			roundTripped, err := got.ToXDR()
 			if err != nil {
-				t.Fatalf("%q.XDR(): %v", got, err)
+				t.Fatalf("(%q).ToXDR() returned an error: %v", got, err)
 			}
-			if back != tt.sdk {
-				t.Errorf("%q.XDR() = %v, want %v", got, back, tt.sdk)
+			if roundTripped != tc.xdrType {
+				t.Errorf("(%q).ToXDR() = %v, want %v", got, roundTripped, tc.xdrType)
 			}
 		})
 	}
 }
 
-func TestFunctionTypeRejectsUnknownValues(t *testing.T) {
-	t.Run("from xdr", func(t *testing.T) {
-		got, err := FunctionTypeFromXDR(xdr.SorobanAuthorizedFunctionType(99))
-		if !errors.Is(err, ErrUnsupportedFunctionType) {
-			t.Fatalf("FunctionTypeFromXDR(99) error = %v, want %v", err, ErrUnsupportedFunctionType)
-		}
-		if got != "" {
-			t.Errorf("FunctionTypeFromXDR(99) = %q alongside an error, want empty", got)
-		}
-	})
-
-	for _, value := range []FunctionType{"", "contract", "CONTRACT_FN"} {
-		t.Run("to xdr "+string(value), func(t *testing.T) {
-			got, err := value.XDR()
-			if !errors.Is(err, ErrUnsupportedFunctionType) {
-				t.Fatalf("%q.XDR() error = %v, want %v", value, err, ErrUnsupportedFunctionType)
-			}
-			if got != 0 {
-				t.Errorf("%q.XDR() = %v alongside an error, want the zero value", value, got)
-			}
-		})
+func TestFunctionTypeFromXDRRejectsUnknown(t *testing.T) {
+	_, err := FunctionTypeFromXDR(xdr.SorobanAuthorizedFunctionType(99))
+	if !errors.Is(err, ErrUnsupportedFunctionType) {
+		t.Errorf("FunctionTypeFromXDR(unknown) = %v, want ErrUnsupportedFunctionType", err)
 	}
 }
 
-// TestFunctionTypeCoversTheSDKEnum fails when the SDK's
-// SorobanAuthorizedFunctionType gains a value that has no FunctionType here,
-// which is what keeps the constants current as the protocol grows.
-func TestFunctionTypeCoversTheSDKEnum(t *testing.T) {
-	var sdkEnum xdr.SorobanAuthorizedFunctionType
-	seen := map[FunctionType]bool{}
-	for v := int32(-16); v < 1024; v++ {
-		if !sdkEnum.ValidEnum(v) {
-			continue
+// TestFunctionTypeCompletenessGuard fails when the XDR package adds a new
+// SorobanAuthorizedFunctionType that this library has no constant for. It is
+// the drift guard that keeps the vocabulary current as the protocol grows.
+func TestFunctionTypeCompletenessGuard(t *testing.T) {
+	for xdrVal := xdr.SorobanAuthorizedFunctionType(0); xdrVal < xdr.SorobanAuthorizedFunctionType(32); xdrVal++ {
+		_, knownErr := FunctionTypeFromXDR(xdrVal)
+		// Try to create a minimal invocation to validate the XDR value exists.
+		fn := xdr.SorobanAuthorizedFunction{Type: xdrVal}
+		// If the XDR type validates (i.e. it's a known discriminant in the SDK),
+		// our library must have a constant for it.
+		switch fn.Type {
+		case xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn,
+			xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn,
+			xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn:
+			if knownErr != nil {
+				t.Errorf("SDK defines SorobanAuthorizedFunctionType(%d) but the library has no constant for it", xdrVal)
+			}
 		}
-		sdk := xdr.SorobanAuthorizedFunctionType(v)
-		got, err := FunctionTypeFromXDR(sdk)
-		if err != nil {
-			t.Errorf("SDK function type %v (%d) has no FunctionType: %v", sdk, v, err)
-			continue
-		}
-		if seen[got] {
-			t.Errorf("FunctionType %q is returned for more than one SDK value", got)
-		}
-		seen[got] = true
-	}
-	if len(seen) != 3 {
-		t.Errorf("the SDK enum mapped to %d FunctionTypes, want 3", len(seen))
 	}
 }

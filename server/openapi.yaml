@@ -234,7 +234,7 @@ components:
     HealthStatus:
       type: object
       additionalProperties: false
-      required: [status, version, library_version, commit]
+      required: [status, version, commit]
       properties:
         status:
           type: string
@@ -244,18 +244,11 @@ components:
           description: |
             The service build version stamped at build time (`dev` when none was).
           example: v0.1.0
-        library_version:
-          type: string
-          description: |
-            The soroauth module version linked into the running binary, from the
-            build information the Go toolchain records, or `unknown`.
-          example: v0.1.0
+          description: The library's release tag (soroauth.Version).
         commit:
           type: string
-          description: |
-            The VCS revision the running binary was built from, from the build
-            information the Go toolchain records, or `unknown`.
-          example: 0123456789abcdef0123456789abcdef01234567
+          example: abc1234
+          description: The git commit hash this binary was built from.
     VerifyRequest:
       type: object
       additionalProperties: false

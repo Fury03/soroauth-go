@@ -10,28 +10,30 @@ this project adheres to
 
 ### Added
 
-- `GET /healthz` on the verification service now also reports `library_version`
-  and `commit`, read from the build information the Go toolchain embeds, and the
-  OpenAPI document and generated client describe them. No configuration or
-  environment detail is exposed. (#677)
-
 - Add `EntryInfo.SigningStatus`, which reports from `Inspect`'s report whether
   every credential node of an entry, at every delegate depth, is signed
   (`SigningComplete`), some node is not (`SigningIncomplete`), or the entry is a
   source-account entry that needs no signature (`SigningNotRequired`). (#675)
-
-- Add `FunctionType` with `FunctionContractFn`, `FunctionCreateContractHostFn`
-  and `FunctionCreateContractV2HostFn`, plus `FunctionTypeFromXDR` and
-  `FunctionType.XDR` to convert to and from the SDK's
-  `SorobanAuthorizedFunctionType`. An unrecognised value returns
-  `ErrUnsupportedFunctionType`, and a test fails if the SDK gains a function
-  type with no constant. (#674)
 
 - Add `CredentialArm.String`, returning the arm's stable identifier, the same
   value `Inspect` reports as `credential_type`. The arm constants are now
   declared from the `CredentialType` constants so the two cannot drift, and an
   unknown arm renders as `unknown("<value>")` rather than an empty string.
   (#673)
+- Add typed constants for the three authorized function types, with
+  round-tripping to and from the SDK's enum, so callers can branch on a function
+  type without reaching into the generated XDR names. An unrecognised value
+  returns the existing unsupported-function-type error rather than a zero value.
+  (#674)
+
+- Add `IsFullySigned`, which reports whether every node of an entry that needs a
+  signature has one, at every delegate depth. A source-account entry is reported
+  as not requiring a signature rather than as unsigned, and an empty `ScvVec`
+  counts as unsigned, matching `Inspect`. (#675)
+
+- The verification service's health response now reports the library version and
+  build commit, so an operator can tell what is actually running rather than
+  inferring it from the deployed image tag. (#677)
 - Add `CheckBatchNonces`, which refuses a batch where one address reuses a
   nonce. `AuthorizeAll` runs it before any signer is called, so a hardware
   wallet is never asked to approve a batch the host would reject on chain.

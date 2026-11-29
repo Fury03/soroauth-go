@@ -2,58 +2,58 @@ package soroauth
 
 import (
 	"fmt"
-
 	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
-// FunctionType identifies which kind of function an authorized invocation
-// approves. It is the soroauth vocabulary for the SDK's
-// xdr.SorobanAuthorizedFunctionType, exposed the way CredentialArm exposes the
-// credentials arms, so a caller branching on the function type does not have
-// to reach into the SDK's generated enum names.
-type FunctionType string
+// AuthorizedFunctionType identifies the type of function a Soroban
+// authorization invocation authorizes. This mirrors how CredentialArm exposes
+// the credential arms: a typed vocabulary a caller can switch on without
+// reaching into the SDK's doubled enum names.
+type AuthorizedFunctionType string
 
-// The three SorobanAuthorizedFunctionType values defined by the protocol, as
-// enumerated in go-stellar-sdk v0.7.3 xdr/xdr_generated.go (enum
-// SorobanAuthorizedFunctionType: SOROBAN_AUTHORIZED_FUNCTION_TYPE_CONTRACT_FN,
-// SOROBAN_AUTHORIZED_FUNCTION_TYPE_CREATE_CONTRACT_HOST_FN and
-// SOROBAN_AUTHORIZED_FUNCTION_TYPE_CREATE_CONTRACT_V2_HOST_FN). The string
-// values are the names the canonical JSON form and DiffEntries already use for
-// these arms. They are stable: callers match on them.
+// The three SorobanAuthorizedFunction types defined by the protocol. They are
+// reported by FunctionTypeFromXDR and are the same stable strings the CLI
+// and Inspect surface through the invocation tree.
+//
+// Source: CAP-46-11 (ContractFn and CreateContractHostFn) and CAP-71-01
+// (CreateContractV2HostFn), xdr/Stellar-transaction.x.
 const (
-	FunctionContractFn             FunctionType = "contract_fn"
-	FunctionCreateContractHostFn   FunctionType = "create_contract_host_fn"
-	FunctionCreateContractV2HostFn FunctionType = "create_contract_v2_host_fn"
+	FunctionTypeContractFn             AuthorizedFunctionType = "contract_fn"
+	FunctionTypeCreateContractHostFn   AuthorizedFunctionType = "create_contract_host_fn"
+	FunctionTypeCreateContractV2HostFn AuthorizedFunctionType = "create_contract_v2_host_fn"
 )
 
-// FunctionTypeFromXDR converts the SDK's enum to a FunctionType. A value this
-// library does not know returns ErrUnsupportedFunctionType and an empty
-// FunctionType, never a zero value that reads as contract_fn.
-func FunctionTypeFromXDR(t xdr.SorobanAuthorizedFunctionType) (FunctionType, error) {
-	switch t {
-	case xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn:
-		return FunctionContractFn, nil
-	case xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn:
-		return FunctionCreateContractHostFn, nil
-	case xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn:
-		return FunctionCreateContractV2HostFn, nil
-	default:
-		return "", fmt.Errorf("soroauth: function type %d: %w", int32(t), ErrUnsupportedFunctionType)
-	}
+// functionTypeToXDR maps each AuthorizedFunctionType to its XDR discriminant.
+// It is the single source of truth; FunctionTypeFromXDR and ToXDR both derive
+// from it, so the two cannot drift from each other.
+var functionTypeToXDR = map[AuthorizedFunctionType]xdr.SorobanAuthorizedFunctionType{
+	FunctionTypeContractFn:             xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn,
+	FunctionTypeCreateContractHostFn:   xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn,
+	FunctionTypeCreateContractV2HostFn: xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn,
 }
 
-// XDR converts a FunctionType back to the SDK's enum. A value that is not one
-// of the three constants returns ErrUnsupportedFunctionType rather than
-// SOROBAN_AUTHORIZED_FUNCTION_TYPE_CONTRACT_FN, the enum's zero value.
-func (f FunctionType) XDR() (xdr.SorobanAuthorizedFunctionType, error) {
-	switch f {
-	case FunctionContractFn:
-		return xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeContractFn, nil
-	case FunctionCreateContractHostFn:
-		return xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractHostFn, nil
-	case FunctionCreateContractV2HostFn:
-		return xdr.SorobanAuthorizedFunctionTypeSorobanAuthorizedFunctionTypeCreateContractV2HostFn, nil
-	default:
-		return 0, fmt.Errorf("soroauth: function type %q: %w", string(f), ErrUnsupportedFunctionType)
+// FunctionTypeFromXDR converts an XDR SorobanAuthorizedFunctionType
+// discriminant into the library's typed constant. It returns
+// ErrUnsupportedFunctionType for any value this build does not know.
+func FunctionTypeFromXDR(t xdr.SorobanAuthorizedFunctionType) (AuthorizedFunctionType, error) {
+	for ft, xdrVal := range functionTypeToXDR {
+		if xdrVal == t {
+			return ft, nil
+		}
 	}
+	return "", ErrUnsupportedFunctionType
+}
+
+// ToXDR returns the XDR discriminant for this function type.
+//
+// An unknown value returns ErrUnsupportedFunctionType rather than panicking:
+// library code in this repository returns errors to its callers and never
+// panics outside tests, and a value reaching here can originate from decoded
+// input rather than only from a constant in this package.
+func (ft AuthorizedFunctionType) ToXDR() (xdr.SorobanAuthorizedFunctionType, error) {
+	xdrVal, ok := functionTypeToXDR[ft]
+	if !ok {
+		return 0, fmt.Errorf("soroauth: function type %q: %w", string(ft), ErrUnsupportedFunctionType)
+	}
+	return xdrVal, nil
 }
