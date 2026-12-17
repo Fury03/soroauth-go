@@ -56,7 +56,7 @@ navigation.
 | [canonical-json](canonical-json.md)                   | The versioned JSON representation of an authorization entry, and what the decoder refuses.                         |
 | [host-rules](host-rules.md)                           | Every rule the Soroban host enforces on an entry, with its source, and the delegate tree depth and breadth limits. |
 | [root-package-assessment](root-package-assessment.md) | Why the root package is not split into subpackages, with the dependency graph that settles it.                     |
-| [glossary](glossary.md)                               | What credential arm, preimage, payload, nonce and delegate ordering mean, with the CAP that defines each.          |
+| [glossary](glossary.md)                               | What each protocol term means, with the CAP that defines it where one does.                                        |
 | [security-analysis](security-analysis.md)             | How CodeQL and dependency review run in CI, and how static-analysis findings are triaged.                          |
 | [muxed-addresses](muxed-addresses.md)                 | Audit of muxed account handling across every address-handling site in the library.                                 |
 | [FIXTURES](FIXTURES.md)                               | What each e2e fixture contract exercises, and why none is a product.                                               |
