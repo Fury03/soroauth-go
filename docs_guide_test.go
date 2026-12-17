@@ -32,6 +32,13 @@ var guideDocs = []struct {
 		},
 	},
 	{
+		doc: "migrating-from-js.md",
+		snippets: []guideSnippet{
+			{name: "fromjs-target", sourceFile: "fromjs.go"},
+			{name: "fromjs-callback", sourceFile: "fromjs.go"},
+		},
+	},
+	{
 		doc: "passkeys.md",
 		snippets: []guideSnippet{
 			{name: "passkey-parse", sourceFile: "passkey.go"},

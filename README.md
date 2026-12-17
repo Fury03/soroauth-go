@@ -1181,7 +1181,8 @@ new golden vector and, when protocol behavior changes, a live e2e run.
 ## Differences from the JS SDK
 
 soroauth is proven byte-for-byte against `@stellar/stellar-sdk@17.1.0`, and
-deviates from it in four deliberate ways.
+deviates from it on purpose. The four below matter most; every difference, with
+its reason, is in [Moving from the JS SDK](docs/migrating-from-js.md).
 
 - **A signature is only ever written to a node whose address matches the
   target** — `ForAddress`, or the signer's own `Address()`. The JS reference

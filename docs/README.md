@@ -31,6 +31,7 @@ navigation.
 | [signing-simulated-entries](signing-simulated-entries.md)         | How to sign the entries simulation returns and put them back on the operation.                                     |
 | [passkeys](passkeys.md)                                           | How to sign for a WebAuthn / passkey smart wallet, end to end.                                                     |
 | [migrating](migrating.md)                                         | How to replace hand-rolled auth-entry signing with soroauth and verify it produced identical bytes.                |
+| [migrating-from-js](migrating-from-js.md)                         | How soroauth differs from the JS SDK's `authorizeEntry`, and why.                                                  |
 | [soroauth-vs-explain](soroauth-vs-explain.md)                     | Where soroauth-go ends, where soroauth-explain begins, and how one entry flows through both.                       |
 | [multi-party-signing](multi-party-signing.md)                     | How three parties sign one delegate tree in sequence, and why the expiration cannot change once anyone has signed. |
 | [verification-limits](verification-limits.md)                     | What `soroauth verify` can and cannot establish offline.                                                           |
