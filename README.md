@@ -1529,6 +1529,9 @@ reports the structure; it does not replace the rest of the Stellar toolchain.
 the golden vectors, but this library is new and has not been reviewed by anyone
 outside its author. Read the code before you sign anything valuable with it.
 
+What a release may change, and how long it is maintained, is stated in the
+[compatibility and deprecation policy](docs/compatibility.md).
+
 ## Contributing
 
 Every document in the repository is listed, with one line on what it answers, in
