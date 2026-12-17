@@ -11,7 +11,7 @@ navigation.
 
 | Document                           | Answers                                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [README](../README.md)             | What soroauth is, how to install it, and a 20-line quickstart for signing a simulated entry.               |
+| [README](../README.md)             | What soroauth is, how to install it, and a one-program quickstart that signs an entry.                     |
 | [CLI reference](../README.md#cli)  | The CLI subcommands, including `diff` for comparing entries and detecting stale signatures.                |
 | [ARCHITECTURE](../ARCHITECTURE.md) | How the signing flow works, what each file is responsible for, and the CAP-71-01 delegate model.           |
 | [CONTRIBUTING](../CONTRIBUTING.md) | How to set up, what the tests expect, the commit format, and what a pull request has to pass.              |
@@ -28,6 +28,7 @@ navigation.
 | [signers](signers.md)                                             | Which signer to use for a given threat model, and what evidence backs each one.                                    |
 | [adding-a-signer](adding-a-signer.md)                             | How to add a signer adapter, run the conformance suite, and document its custody model.                            |
 | [signing-flow](signing-flow.md)                                   | The record, sign, enforce, assemble and submit sequence, with the responsible function at each step.               |
+| [signing-simulated-entries](signing-simulated-entries.md)         | How to sign the entries simulation returns and put them back on the operation.                                     |
 | [passkeys](passkeys.md)                                           | How to sign for a WebAuthn / passkey smart wallet, end to end.                                                     |
 | [migrating](migrating.md)                                         | How to replace hand-rolled auth-entry signing with soroauth and verify it produced identical bytes.                |
 | [soroauth-vs-explain](soroauth-vs-explain.md)                     | Where soroauth-go ends, where soroauth-explain begins, and how one entry flows through both.                       |

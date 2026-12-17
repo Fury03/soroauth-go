@@ -26,6 +26,12 @@ var guideDocs = []struct {
 	snippets []guideSnippet
 }{
 	{
+		doc: "signing-simulated-entries.md",
+		snippets: []guideSnippet{
+			{name: "simulated", sourceFile: "simulated.go"},
+		},
+	},
+	{
 		doc: "passkeys.md",
 		snippets: []guideSnippet{
 			{name: "passkey-parse", sourceFile: "passkey.go"},
